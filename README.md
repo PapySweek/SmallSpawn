@@ -1,70 +1,67 @@
-![logo](logo.png)
+<p align="center"><img src="logo.png" alt="SmallSpawn"></p>
+
 # SmallSpawn
 
-https://www.spigotmc.org/resources/smallspawn.81324/
+A small Minecraft plugin that manages your server's spawn, and nothing else.
 
-Spigot version availability: 1.8-1.16.1
+- `/spawn` takes players to the spawn
+- New players start at the spawn
+- Players without a bed or respawn anchor respawn there after dying
 
-For spigot versions 1.8 - 1.12.2 use version 1.0.0 use :  https://www.spigotmc.org/resources/smallspawn.81324/history
+## Install
 
-For spigot versions 1.13 - 1.16.1 use version 1.0.1
+1. Download the jar from the [latest release](https://github.com/PapySweek/SmallSpawn/releases/latest).
+2. Put it in your server's `plugins` folder. If you are upgrading, delete the old jar.
+3. Restart the server.
+4. Stand where you want the spawn and run `/setspawn`.
 
-SmallSpawn is a rather simple plugin for your server which manages a simple spawn.
+## Compatibility
 
-Two commands are available.
+Works on Paper, from Minecraft 1.16.5. Each build is tested on real servers:
 
-/spawn
+| Minecraft | Test |
+|---|---|
+| 1.16.5, 1.20.6, 1.21.11 | Full: a bot joins, uses the commands, dies and respawns |
+| 26.3 | Startup and console only |
 
-    no permission
-  
-/setspawn
+It only uses the Spigot API, so it should also run on Spigot, but that is not tested. Folia is not supported.
 
-    permission: smallspawn.setspawn
+For older servers, see the [1.x versions on SpigotMC](https://www.spigotmc.org/resources/smallspawn.81324/history).
 
-# Tested Spigot Version
+## Commands and permissions
 
-- Spigot 1.8 - SmallSpawn 1.0.0
-- Spigot 1.8.3 - SmallSpawn 1.0.0
-- Spigot 1.8.4 - SmallSpawn 1.0.0
-- Spigot 1.8.5 - SmallSpawn 1.0.0
-- Spigot 1.8.6 - SmallSpawn 1.0.0
-- Spigot 1.8.7 - SmallSpawn 1.0.0
-- Spigot 1.8.8 - SmallSpawn 1.0.0
-- Spigot 1.9 - SmallSpawn 1.0.0
-- Spigot 1.9.2 - SmallSpawn 1.0.0
-- Spigot 1.9.4 - SmallSpawn 1.0.0
-- Spigot 1.10 - SmallSpawn 1.0.0
-- Spigot 1.10.2 - SmallSpawn 1.0.0
-- Spigot 1.11 - SmallSpawn 1.0.0
-- Spigot 1.11.1 - SmallSpawn 1.0.0
-- Spigot 1.11.2 - SmallSpawn 1.0.0
-- Spigot 1.12 - SmallSpawn 1.0.0
-- Spigot 1.12.1 - SmallSpawn 1.0.0
-- Spigot 1.12.2 - SmallSpawn 1.0.0
-- Spigot 1.13.1 - SmallSpawn 1.0.1
-- Spigot 1.13.2 - SmallSpawn 1.0.1
-- Spigot 1.14 - SmallSpawn 1.0.1
-- Spigot 1.14.1 - SmallSpawn 1.0.1
-- Spigot 1.14.2 - SmallSpawn 1.0.1
-- Spigot 1.14.3 - SmallSpawn 1.0.1
-- Spigot 1.14.4 - SmallSpawn 1.0.1
-- Spigot 1.15 - SmallSpawn 1.0.1
-- Spigot 1.15.1 - SmallSpawn 1.0.1
-- Spigot 1.15.2 - SmallSpawn 1.0.1
-- Spigot 1.16.1 - SmallSpawn 1.0.1
+| Command | Permission | Default |
+|---|---|---|
+| `/spawn` | none | everyone |
+| `/setspawn` | `smallspawn.setspawn` | operators |
 
-# Config
+## Configuration
+
+`plugins/SmallSpawn/spawn.yml` is created on first start. Changes apply immediately, no restart needed.
+
 ```yaml
-# The Spawn Coordinates
 spawn:
   world: world
   x: 0.5
-  y: 64
+  y: 64.0
   z: 0.5
-  yaw: 180
+  yaw: 180.0
   pitch: 0.0
-# The Plugin messages
+respawn:
+  # false: always respawn at the spawn, even with a bed
+  useBed: true
 messages:
+  # Color codes use &. Set to '' to send nothing.
   teleportedSpawn: '&6You have been teleported to the spawn'
-  definedSpawn: '&6You have defined a new point the server spawn'
+  definedSpawn: '&6You have defined a new server spawn point'
 ```
+
+## Build
+
+With Java 21: `./gradlew build`. The jar is created in `build/libs`.
+
+To publish a release, update the version in `build.gradle` and `CHANGELOG.md`, then push a matching tag such as `v2.0.0`.
+
+## License
+
+[MIT](LICENSE)

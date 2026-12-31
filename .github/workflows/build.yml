@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmallSpawn
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+  server:
+    name: Paper ${{ matrix.minecraft }} (${{ matrix.mode }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { minecraft: 1.16.5, java: 11, mode: bot }
+          - { minecraft: 1.20.6, java: 21, mode: bot }
+          - { minecraft: 1.21.11, java: 21, mode: bot }
+          # The test bot does not support this version yet: startup and console only.
+          - { minecraft: '26.3', java: 25, mode: boot }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: SmallSpawn
+          path: jar
+      - run: npm ci
+        working-directory: e2e
+      - run: node run.mjs ${{ matrix.minecraft }} ../jar/SmallSpawn-*.jar ${{ matrix.mode }}
+        working-directory: e2e
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: server
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SmallSpawn
+          path: jar
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test -f "jar/SmallSpawn-$version.jar"
+          awk -v v="## $version" '$0 == v {p=1; next} /^## / {p=0} p' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" "jar/SmallSpawn-$version.jar" --verify-tag --title "SmallSpawn $version" --notes-file notes.md
