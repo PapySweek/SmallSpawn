@@ -1,0 +1,23 @@
+name: SmallSpawn
+main: fr.papysweek.smallspawn.SmallSpawn
+version: '${version}'
+api-version: '1.16'
+description: A simple spawn for your server.
+author: PapySweek
+website: https://github.com/PapySweek/SmallSpawn
+commands:
+  spawn:
+    description: Teleport to the spawn
+    usage: /<command>
+  setspawn:
+    description: Set the spawn to your position
+    usage: /<command>
+    permission: smallspawn.setspawn
+permissions:
+  smallspawn.*:
+    description: Gives access to all SmallSpawn commands
+    children:
+      smallspawn.setspawn: true
+  smallspawn.setspawn:
+    description: Allows setting the server spawn
+    default: op
