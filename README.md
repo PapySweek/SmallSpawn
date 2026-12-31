@@ -60,7 +60,7 @@ messages:
 
 With Java 21: `./gradlew build`. The jar is created in `build/libs`.
 
-To publish a release, update the version in `build.gradle` and `CHANGELOG.md`, then push a matching tag such as `v2.0.0`.
+To publish a release, update the version in `build.gradle` and `CHANGELOG.md`, then push a matching tag such as `v2.0.0` or create the release on GitHub. The jar is added once the tests pass.
 
 ## License
 

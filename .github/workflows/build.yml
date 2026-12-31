@@ -76,4 +76,10 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           test -f "jar/SmallSpawn-$version.jar"
           awk -v v="## $version" '$0 == v {p=1; next} /^## / {p=0} p' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" "jar/SmallSpawn-$version.jar" --verify-tag --title "SmallSpawn $version" --notes-file notes.md
+          # The release already exists when the tag was created from the GitHub website.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "SmallSpawn $version" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "SmallSpawn $version" --notes-file notes.md
+          fi
+          gh release upload "$GITHUB_REF_NAME" "jar/SmallSpawn-$version.jar" --clobber
